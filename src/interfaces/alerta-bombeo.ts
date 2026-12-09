@@ -15,6 +15,9 @@ import { z } from "zod";
  * | `FallaVariador` | señal `Falla` de la bomba en 1 o testigo abierto  | falla en 0 o testigo cerrado        |
  * | `SinRespuesta`  | N reportes seguidos sin ninguna lectura fresca del variador (con `idBomba`) o del sensor de nivel (sin) | una lectura fresca |
  * | `SinReportar`   | el vigía: la estación no reporta hace N minutos   | el próximo reporte                  |
+ * | `NoSostieneNivel` | control automático (D79): todas las bombas disponibles a `hzMax` y el nivel sube | el nivel baja o termina el ciclo |
+ * | `BombaNoResponde` | control automático: N órdenes seguidas sin confirmar (sale de la rotación) | una orden confirmada |
+ * | `ControlEnLocal`  | control automático: el controlador soltó el control (tablero con la boya) | retoma el control |
  *
  * La escribe la ingesta de acceso-api (proceso `acceso-api-bombeo`); el push
  * `alerta_bombeo` lo manda la api principal al ver el alta. Cloud-only, sin TTL.
@@ -26,6 +29,10 @@ export const TipoAlertaBombeoSchema = z.enum([
   "FallaVariador",
   "SinRespuesta",
   "SinReportar",
+  // Control automático (D79, doc 63)
+  "NoSostieneNivel",
+  "BombaNoResponde",
+  "ControlEnLocal",
 ]);
 
 export const AlertaBombeoSchema = z.object({
@@ -37,7 +44,8 @@ export const AlertaBombeoSchema = z.object({
   idEstacion: z.string(),
   tipo: TipoAlertaBombeoSchema,
   /** Condición estable: `nivel-alto`, `nivel-bajo`, `falla:<idBomba>`,
-   *  `com:<idBomba>`, `com:pozo`, `sin-reportar`. Una sola abierta por clave. */
+   *  `com:<idBomba>`, `com:pozo`, `sin-reportar`, `no-sostiene-nivel`,
+   *  `no-responde:<idBomba>`, `control-local`. Una sola abierta por clave. */
   clave: z.string(),
   idBomba: z.string().optional(),
   numeroBomba: z.number().int().optional(),
@@ -94,4 +102,7 @@ export const ETIQUETA_TIPO_ALERTA_BOMBEO: Record<ITipoAlertaBombeo, string> = {
   FallaVariador: "Falla de variador",
   SinRespuesta: "Sin respuesta",
   SinReportar: "Sin reportar",
+  NoSostieneNivel: "No sostiene el nivel",
+  BombaNoResponde: "Bomba no responde",
+  ControlEnLocal: "Control en local",
 };

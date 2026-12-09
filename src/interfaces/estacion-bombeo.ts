@@ -3,6 +3,11 @@ import { GeoJSONPointSchema } from "../auxiliares/geojson";
 import { AlertaActivaEstacionSchema } from "./alerta-bombeo";
 import { ClienteSchema } from "./cliente";
 import { ComplejoSchema } from "./complejo";
+import {
+  ControlEstacionBombeoSchema,
+  EstadoControlEstacionSchema,
+  OverrideControlBombaSchema,
+} from "./control-bombeo";
 import { EntradaDigitalRtuSchema, PlantillaRtuSchema } from "./plantilla-rtu";
 
 /**
@@ -12,8 +17,10 @@ import { EntradaDigitalRtuSchema, PlantillaRtuSchema } from "./plantilla-rtu";
  *
  * Es la entidad LÓGICA: el RTU (`IDispositivo` formFactor `RTU`) se le asigna
  * por `idDispositivo` y se puede reemplazar sin perder el histórico, que cuelga
- * de la estación. La lógica de proceso (alternancia, flotantes, enclavamientos,
- * selector manual/automático) vive en el tablero, no acá.
+ * de la estación. Etapa 1: la lógica de proceso (alternancia, flotantes,
+ * enclavamientos) vive en el tablero. Etapa 2 (D79, doc 63): con `control.modo`
+ * automático la plataforma manda las bombas por nivel y el tablero queda de
+ * respaldo (boya) si el controlador suelta el control.
  *
  * Cloud-only: el RTU sale por LTE directo al broker MQTT del cloud.
  */
@@ -87,6 +94,15 @@ export const EstacionBombeoSchema = z.object({
   /** Alertas abiertas (F6, doc 58 §6): las escribe la ingesta al abrir o
    *  cerrar una `IAlertaBombeo`. Vacío o ausente = ninguna. */
   alertasActivas: z.array(AlertaActivaEstacionSchema).optional(),
+  // --- Control automático (D79, doc 63) ---
+  /** Configuración. Ausente = Manual. Solo se cambia con
+   *  `PUT /estaciones-bombeo/:id/control` (`Bombeo - Configurar control
+   *  automático`), nunca con el PUT genérico. */
+  control: ControlEstacionBombeoSchema.optional(),
+  /** Lo que está haciendo el controlador (lo escribe el worker de bombeo). */
+  estadoControl: EstadoControlEstacionSchema.optional(),
+  /** Bombas suspendidas del automático por una orden manual (F7). */
+  overridesControl: z.array(OverrideControlBombaSchema).optional(),
   // Populate
   cliente: ClienteSchema.optional(),
   complejo: ComplejoSchema.optional(),
@@ -100,6 +116,9 @@ const CalculadosEstacion = {
   conexion: true,
   discrepanciasPlantilla: true,
   alertasActivas: true,
+  control: true,
+  estadoControl: true,
+  overridesControl: true,
 } as const;
 
 export const CreateEstacionBombeoSchema = EstacionBombeoSchema.omit({

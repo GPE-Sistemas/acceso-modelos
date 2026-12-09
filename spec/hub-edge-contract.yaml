@@ -5012,6 +5012,13 @@ x-entidades:
       # api, lo publica y lo sigue el worker de bombeo; web y app ven el
       # progreso por live.
       live: cloud
+    eventos-control-bombeo:
+      replicadaEnEdge: false
+      escrituraEdge: ninguna
+      # D79 (doc 63): bitácora del control automático de las estaciones de
+      # bombeo (transiciones del controlador y cambios de configuración). La
+      # escriben el worker de bombeo y acceso-api; TTL 90 días.
+      live: cloud
     asignaciones-dispositivo:
       subject: asignacion-dispositivo
       replicadaEnEdge: true

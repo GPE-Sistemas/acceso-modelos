@@ -65,6 +65,7 @@ export * from './servidor-red-lorawan';
 export * from './estacion-bombeo';
 export * from './alerta-bombeo';
 export * from './comando-bomba';
+export * from './control-bombeo';
 export * from './alumbrado';
 export * from './uso-alumbrado';
 export * from './boton-ble';

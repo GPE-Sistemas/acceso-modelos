@@ -218,6 +218,11 @@ export const AccionesRolSchema = z.enum([
   // Arrancar/parar/rearmar bombas por RS-485. Escribe en el variador: gate
   // propio, nunca incluido en Ver ni en Gestionar.
   "Bombeo - Comandar bombas",
+  // Control automático por nivel (D79, doc 63): cambiar el modo (Manual /
+  // Básico / Avanzado) y sus parámetros, sacar bombas del automático y
+  // reanudar las suspendidas por una orden manual. Gate propio: decide cómo
+  // se mueven las bombas sin nadie mirando.
+  "Bombeo - Configurar control automático",
 
   // MODULO ALUMBRADO (D77, doc 61): luminarias con nodo LoRaWAN GPE. Lo usa
   // sobre todo la categoría Mantenimiento (nivel Complejo).

@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Hub edge contract
-  version: 0.28.0
+  version: 0.29.0
   description: 'Contrato HTTP+WS del bundle Hub edge (Angular target=edge). Autoritativo por D42 (2026-05-27).
 
     Cloud (`acceso-api`) y edge (`acceso-edge`) son implementaciones del spec.
@@ -966,8 +966,12 @@ paths:
       tags:
       - master-data
       summary: Create unidadfuncional
+      description: >-
+        Cloud-direct: el ABM de UF es configuración inicial, no operación
+        offline. El Hub edge las sirve replicadas (lectura) y las recibe por
+        el bridge cloud→edge.
       operationId: createUnidadFuncional
-      x-scope: edge-required
+      x-scope: cloud-direct
       x-source-bundle: true
       requestBody:
         required: true
@@ -1960,8 +1964,12 @@ paths:
       tags:
       - master-data
       summary: Update unidadfuncional
+      description: >-
+        Cloud-direct: el ABM de UF es configuración inicial, no operación
+        offline. El Hub edge las sirve replicadas (lectura) y las recibe por
+        el bridge cloud→edge.
       operationId: updateUnidadFuncional
-      x-scope: edge-required
+      x-scope: cloud-direct
       x-source-bundle: true
       requestBody:
         required: true
@@ -1980,8 +1988,12 @@ paths:
       tags:
       - master-data
       summary: Delete unidadfuncional
+      description: >-
+        Cloud-direct: el ABM de UF es configuración inicial, no operación
+        offline. El Hub edge las sirve replicadas (lectura) y las recibe por
+        el bridge cloud→edge.
       operationId: deleteUnidadFuncional
-      x-scope: edge-required
+      x-scope: cloud-direct
       x-source-bundle: true
       responses:
         '200':
@@ -5311,14 +5323,10 @@ x-entidades:
       subject: unidad-funcional
       replicadaEnEdge: true
       escrituraEdge: ninguna
-      x-deuda: >-
-        El edge la encola al outbox pero el bridge la descarta: el operador ve
-        "guardado", el integrity borra la fila local y no hay un solo error.
-        Se declara `no` a propósito — declarar `bridge` afirmaría que el camino
-        existe y obligaría al gate de la api a aceptarla, que es tomar por
-        adelantado una decisión abierta (sumarla al bridge, o mandarla
-        cloud-direct y sacarle la ruta al edge). Ver PENDIENTES de
-        acceso-doc-general § Realtime del Hub edge.
+      # Decidido 2026-12-15: el ABM es cloud-direct (POST/PUT/DELETE con
+      # x-scope cloud-direct) y el edge no tiene handlers de escritura. Antes
+      # los tenía, encolaba al outbox y el bridge descartaba: el alta se
+      # perdía en silencio (Golf Chascomús).
       live: edge
     uplinks-externos:
       replicadaEnEdge: false

@@ -86,6 +86,7 @@ export * from './tipo-actividad';
 export * from './plantilla-turno';
 export * from './turno';
 export * from './bloqueo-turnos';
+export * from './feriado';
 export * from './punto-control';
 export * from './plantilla-ronda';
 export * from './ronda';

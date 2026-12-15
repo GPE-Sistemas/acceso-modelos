@@ -145,6 +145,19 @@ export const TurnoSchema = z.object({
   costoInvitados: z.number().nonnegative().optional(),
   costoTotal: z.number().nonnegative().optional(),
   luzActivada: z.boolean().optional(),
+  /**
+   * Tarifa con la que se calcularon los costos. La escribe acceso-api al
+   * confirmar y al recalcular (alta/baja de un feriado sobre un turno no
+   * facturado). Ausente = precios base de la plantilla.
+   */
+  tarifaAplicada: z
+    .object({
+      idTarifa: z.string().optional(),
+      nombre: z.string().optional(),
+      esFeriado: z.boolean().optional(),
+      nombreFeriado: z.string().optional(),
+    })
+    .optional(),
   // Marcado operativo
   noShowMarcadoPorIdPermiso: z.string().optional(),
   fechaNoShow: z.string().optional(),
@@ -211,3 +224,37 @@ export const UpdateTurnoSchema = CreateTurnoSchema.partial();
 export type ITurno = z.infer<typeof TurnoSchema>;
 export type ICreateTurno = z.infer<typeof CreateTurnoSchema>;
 export type IUpdateTurno = z.infer<typeof UpdateTurnoSchema>;
+
+/**
+ * Cotización de un turno: lo que cuesta reservar `idModalidad` de
+ * `idPlantilla` en `fechaInicio`, ya resuelta la tarifa del día (hábil / fin
+ * de semana / feriado). Respuesta de `GET /turnos/cotizacion`. La app muestra
+ * esto en lugar de recalcular: el precio lo decide siempre acceso-api.
+ */
+export const CotizacionTurnoSchema = z.object({
+  /** "YYYY-MM-DD" del turno en la zona del complejo. */
+  fecha: z.string(),
+  esFeriado: z.boolean(),
+  nombreFeriado: z.string().optional(),
+  idTarifa: z.string().optional(),
+  nombreTarifa: z.string().optional(),
+  costoBase: z.number().nonnegative(),
+  /** Precio de la luz si la modalidad la ofrece (se cobra solo si se usa). */
+  costoLuz: z.number().nonnegative(),
+  luzDisponible: z.boolean(),
+  /**
+   * Costo total de los invitados por cantidad, de 0 a `maxInvitados`
+   * (o hasta `MAX_COTIZACION_INVITADOS` si la plantilla no tiene tope).
+   */
+  invitados: z.array(
+    z.object({
+      cantidad: z.number().int().nonnegative(),
+      total: z.number().nonnegative(),
+    }),
+  ),
+});
+
+/** Tope de filas de `CotizacionTurno.invitados` cuando la plantilla no define `maxInvitados`. */
+export const MAX_COTIZACION_INVITADOS = 20;
+
+export type ICotizacionTurno = z.infer<typeof CotizacionTurnoSchema>;

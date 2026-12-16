@@ -404,6 +404,11 @@ export const AccionesRolSchema = z.enum([
   "Turnos - Crear bloqueos",
   "Turnos - Editar bloqueos",
   "Turnos - Eliminar bloqueos",
+  // Feriados del complejo (resuelven la tarifa del día de los turnos)
+  "Turnos - Ver feriados",
+  "Turnos - Crear feriados",
+  "Turnos - Editar feriados",
+  "Turnos - Eliminar feriados",
   // Operación turnos
   "Turnos - Ver turnos",
   "Turnos - Crear turno", // mobile UF, default en rol UF

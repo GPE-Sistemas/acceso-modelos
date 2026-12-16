@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Hub edge contract
-  version: 0.29.0
+  version: 0.30.0
   description: 'Contrato HTTP+WS del bundle Hub edge (Angular target=edge). Autoritativo por D42 (2026-05-27).
 
     Cloud (`acceso-api`) y edge (`acceso-edge`) son implementaciones del spec.
@@ -1644,6 +1644,62 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Documento_Entidad'
+  /feriados:
+    get:
+      tags:
+      - master-data
+      summary: Feriados del complejo
+      operationId: listFeriados
+      x-scope: cloud-direct
+      x-source-bundle: true
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Listado_Entidad'
+    post:
+      tags:
+      - master-data
+      summary: Create feriado
+      operationId: createFeriado
+      x-scope: cloud-direct
+      x-source-bundle: true
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+      responses:
+        '201':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Documento_Entidad'
+  /feriados/importar-nacionales:
+    post:
+      tags:
+      - master-data
+      summary: Importar feriados nacionales del año
+      operationId: importarFeriadosNacionales
+      x-scope: cloud-direct
+      x-source-bundle: true
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+      responses:
+        '201':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
   /tipos-actividad:
     get:
       tags:
@@ -2509,6 +2565,59 @@ paths:
       - master-data
       summary: Delete bloqueoturnos
       operationId: deleteBloqueoTurnos
+      x-scope: cloud-direct
+      x-source-bundle: true
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Documento_Entidad'
+  /feriados/{id}:
+    parameters:
+    - $ref: '#/components/parameters/IdPath'
+    get:
+      tags:
+      - master-data
+      summary: Get feriado by id
+      operationId: getFeriado
+      x-scope: cloud-direct
+      x-source-bundle: true
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Documento_Entidad'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    put:
+      tags:
+      - master-data
+      summary: Update feriado
+      operationId: updateFeriado
+      x-scope: cloud-direct
+      x-source-bundle: true
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Documento_Entidad'
+    delete:
+      tags:
+      - master-data
+      summary: Delete feriado
+      operationId: deleteFeriado
       x-scope: cloud-direct
       x-source-bundle: true
       responses:

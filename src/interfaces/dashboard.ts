@@ -63,9 +63,44 @@ export const DashboardComplejoMovimientosSchema = z.object({
   ultimos: z.array(IngresoEgresoSchema),
 });
 
+/**
+ * Personas de visita que están dentro del complejo ahora (una por persona, no
+ * por invitación: la misma persona esperada por dos UF cuenta 1). `puntuales`
+ * y `recurrentes` según la visita por la que entró; una persona adentro por
+ * las dos clases cuenta en las dos, así que pueden sumar más que `total`.
+ */
+export const DashboardComplejoVisitasAdentroSchema = z.object({
+  total: z.number(),
+  puntuales: z.number(),
+  recurrentes: z.number(),
+});
+
+/**
+ * Visitas que todavía pueden llegar, sin nadie adentro, aprobadas:
+ *  - `puntuales`: no recurrentes con vigencia que toca hoy (hora del complejo);
+ *  - `recurrentes`: recurrentes en su día y horario de ahora, salvo las
+ *    permanentes;
+ *  - `permanentes`: recurrentes de todos los días a toda hora (personal,
+ *    familiares) — se cuentan aparte porque son casi fijas y taparían la cifra
+ *    que cambia.
+ * Una por persona, igual que `adentro`.
+ */
+export const DashboardComplejoVisitasEsperadasSchema = z.object({
+  puntuales: z.number(),
+  recurrentes: z.number(),
+  permanentes: z.number(),
+});
+
 export const DashboardComplejoVisitasSchema = z.object({
+  /** @deprecated (3.69.0) mezcla gente adentro con visitas en horario. Usar
+   *  `adentro` y `esperadas`; se mantiene para clientes viejos. */
   activas: z.number(),
+  /** Visitas abiertas y no vencidas que esperan una aprobación (la de la UF
+   *  o la recurrente). Las vencidas sin aprobar no cuentan (3.69.0). */
   pendientesAprobacion: z.number(),
+  /** Opcionales: un backend anterior a 3.69.0 no los manda. */
+  adentro: DashboardComplejoVisitasAdentroSchema.optional(),
+  esperadas: DashboardComplejoVisitasEsperadasSchema.optional(),
   proximas: z.array(EventoVisitaSchema),
 });
 
@@ -613,6 +648,12 @@ export type IDashboardComplejoMovimientosPorDia = z.infer<
 >;
 export type IDashboardComplejoMovimientos = z.infer<
   typeof DashboardComplejoMovimientosSchema
+>;
+export type IDashboardComplejoVisitasAdentro = z.infer<
+  typeof DashboardComplejoVisitasAdentroSchema
+>;
+export type IDashboardComplejoVisitasEsperadas = z.infer<
+  typeof DashboardComplejoVisitasEsperadasSchema
 >;
 export type IDashboardComplejoVisitas = z.infer<
   typeof DashboardComplejoVisitasSchema

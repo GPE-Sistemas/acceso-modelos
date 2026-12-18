@@ -56,6 +56,13 @@ export const InvitacionVisitaPublicaSchema = z.object({
    * terminó, o el complejo no tiene terminal facial en un acceso de visitas.
    */
   permiteCargarCredencialFacial: z.boolean().optional(),
+  /**
+   * D80 decisión 14 (doc 64 §7): el visitante ya tiene credencial facial cargada,
+   * así que la página ofrece "Borrar mi foto". `false`/ausente si es global o no
+   * tiene credencial. No depende de que la visita siga aprobada o vigente: sólo
+   * del token vigente.
+   */
+  permiteBorrarCredencialFacial: z.boolean().optional(),
 });
 
 /**
@@ -122,4 +129,40 @@ export type IMotivoRechazoCredencialPorLink = z.infer<
 >;
 export type ICredencialPorLinkRespuesta = z.infer<
   typeof CredencialPorLinkRespuestaSchema
+>;
+
+/**
+ * D80 decisión 14 (doc 64 §7): "Borrar mi foto". `POST /invitaciones-visita/:token/credencial/borrar`
+ * (público, JSON; POST y no DELETE para no mandar el DNI en la URL ni depender de
+ * body en DELETE). Mismo token del link. Hace el `delete()` real de la credencial
+ * del permiso `Visitante`: borra credencial y foto, y el edge saca la cara de los
+ * terminales y del cache.
+ *
+ * Respuestas: 200 con `BorrarCredencialPorLinkRespuestaSchema`; 401/410 token
+ * inválido o vencido; 403 visitante global; 409 `DniDistinto`; 404 `SinCredencial`
+ * (la persona no tiene credencial cargada). No exige visita aprobada ni vigente.
+ */
+export const BorrarCredencialPorLinkSchema = z.object({
+  dni: z.string().min(1),
+});
+
+/** Códigos de rechazo (campo `codigo` del error) de "Borrar mi foto". */
+export const MotivoRechazoBorrarCredencialPorLinkSchema = z.enum([
+  "DniDistinto",
+  "SinCredencial",
+]);
+
+export const BorrarCredencialPorLinkRespuestaSchema = z.object({
+  /** Siempre `true`: la credencial y la foto ya no existen. */
+  borrada: z.literal(true),
+});
+
+export type IBorrarCredencialPorLink = z.infer<
+  typeof BorrarCredencialPorLinkSchema
+>;
+export type IMotivoRechazoBorrarCredencialPorLink = z.infer<
+  typeof MotivoRechazoBorrarCredencialPorLinkSchema
+>;
+export type IBorrarCredencialPorLinkRespuesta = z.infer<
+  typeof BorrarCredencialPorLinkRespuestaSchema
 >;

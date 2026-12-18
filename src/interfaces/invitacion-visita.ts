@@ -50,6 +50,12 @@ export const InvitacionVisitaPublicaSchema = z.object({
    * `POST /portal-visitante/reclamar`.
    */
   permiteActivarCredencial: z.boolean().optional(),
+  /**
+   * D80 (doc 64 §7): la página ofrece cargar la foto de la credencial facial sin
+   * cuenta. `false` si el visitante es global, la visita no está aprobada o ya
+   * terminó, o el complejo no tiene terminal facial en un acceso de visitas.
+   */
+  permiteCargarCredencialFacial: z.boolean().optional(),
 });
 
 /**
@@ -70,4 +76,50 @@ export type IInvitacionVisitaPublica = z.infer<
 >;
 export type ICompletarInvitacionVisita = z.infer<
   typeof CompletarInvitacionVisitaSchema
+>;
+
+/**
+ * D80 (doc 64 §7): campos de texto del `POST /invitaciones-visita/:token/credencial`
+ * (público, multipart). La foto va como archivo (`foto`); acceso-api la sube al
+ * bucket PRIVADO (`credenciales-faciales/...`), no al público de perfil.
+ * El token viaja en el path (mismo JWT del link, scope `INVITACION_VISITA_SCOPE`).
+ *
+ * Respuestas: 401/410 token inválido o vencido; 403 visitante global; 409 visita
+ * no aprobada por la UF y el complejo o ya terminada; 409 DNI distinto del
+ * visitante; 409 DNI de un residente con facial; 409 complejo sin terminal facial
+ * en un acceso de visitas; 201 con `CredencialPorLinkRespuestaSchema`.
+ */
+export const CargarCredencialPorLinkSchema = z.object({
+  dni: z.string().min(1),
+  /**
+   * Consentimiento biométrico explícito: incluye que la foto se conserva para
+   * futuras visitas (decisión 6). Multipart manda strings: acepta "true".
+   */
+  consentimientoBiometrico: z.union([z.literal(true), z.literal("true")]),
+});
+
+/** Códigos de rechazo del endpoint (campo `codigo` del error 409). */
+export const MotivoRechazoCredencialPorLinkSchema = z.enum([
+  "VisitaNoAprobada",
+  "VisitaTerminada",
+  "DniDistinto",
+  "ResidenteConFacial",
+  "ComplejoSinTerminalVisitas",
+]);
+
+export const CredencialPorLinkRespuestaSchema = z.object({
+  idPermisoVisitante: z.string(),
+  idCredencial: z.string(),
+  /** `true` si la persona ya tenía el permiso `Visitante` y se reusó. */
+  permisoReusado: z.boolean(),
+});
+
+export type ICargarCredencialPorLink = z.infer<
+  typeof CargarCredencialPorLinkSchema
+>;
+export type IMotivoRechazoCredencialPorLink = z.infer<
+  typeof MotivoRechazoCredencialPorLinkSchema
+>;
+export type ICredencialPorLinkRespuesta = z.infer<
+  typeof CredencialPorLinkRespuestaSchema
 >;

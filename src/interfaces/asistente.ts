@@ -14,6 +14,13 @@ export const DIAS_RETENCION_ASISTENTE = 30;
 /** Mensajes por día por residente cuando el complejo no configura otro cupo. */
 export const MENSAJES_DIARIOS_ASISTENTE_DEFAULT = 30;
 
+/**
+ * Mensajes por día por permiso del personal (nivel Complejo) cuando el complejo
+ * no configura otro cupo. Más alto que el del residente: es herramienta de
+ * trabajo de un turno entero.
+ */
+export const MENSAJES_DIARIOS_ASISTENTE_PERSONAL_DEFAULT = 100;
+
 export const RolMensajeAsistenteSchema = z.enum(["Usuario", "Asistente"]);
 
 export const EstadoPropuestaAsistenteSchema = z.enum([

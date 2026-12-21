@@ -24,9 +24,9 @@ import { z } from "zod";
  *    de rango tumba el request completo y no aplica NADA. Validar antes de
  *    escribir no es cosmético.
  *
- * Alcance de esta versión = F1 del plan. Los grupos de F2 (umbrales faciales,
- * encuadre/distancia, anti-spoofing, tiempos de puerta, barbijo, planes horarios
- * de verificación) se suman cuando se implementen, no antes.
+ * Alcance = F1 + `reconocimiento` (umbrales faciales y encuadre, F2 parcial). El
+ * resto de F2 (distancia, anti-spoofing, tiempos de puerta, barbijo, planes
+ * horarios de verificación) se suma cuando se implemente, no antes.
  */
 
 /** Aviso sonoro del terminal. */
@@ -108,6 +108,53 @@ export const ConfigImagenesEventoSchema = z.object({
   guardarImagenCertificada: z.boolean().optional(),
 });
 
+/**
+ * Reconocimiento facial: umbrales de coincidencia y encuadre mínimo (F2, doc 40
+ * §7; endurecimiento de doc "Configuración del terminal por ISAPI" §13, D60).
+ *
+ * El terminal usa DOS juegos de umbrales y hay que declarar ambos: el "normal"
+ * rige con buena luz y el de "poca luz" (`ecoMode` en HIK) cuando la luz
+ * ambiente es baja. Un perfil que fija sólo el normal deja el hueco de noche,
+ * que es cuando ocurrió el falso positivo de producción.
+ *
+ * Mapa en el K1T344 (lo resuelve el adapter del edge, no este modelo):
+ * - normal → `CardReaderCfg/1` (`faceMatchThresholdN`, `faceMatchThreshold1`,
+ *   `maskFaceMatchThresholdN`, `maskFaceMatchThreshold1`).
+ * - poca luz → `IdentityTerminal.ecoMode` (mismos cuatro nombres).
+ * - encuadre → `FaceCompareCond` (`faceScore`, `pitch`, `yaw`).
+ *
+ * Identificación = 1:N (buscar entre todos los enrolados); verificación = 1:1
+ * (contra una credencial puntual). Umbral en % (0–100): más alto = más estricto.
+ * Fuera de este grupo, a propósito: `maxDistance`, `liveDetLevelSet` y
+ * `MaskDetection`.
+ */
+const UmbralCoincidenciaSchema = z.number().int().min(0).max(100);
+
+export const ConfigReconocimientoFacialSchema = z.object({
+  /** Umbral 1:N con buena luz. */
+  umbralIdentificacion: UmbralCoincidenciaSchema.optional(),
+  /** Umbral 1:1 con buena luz. */
+  umbralVerificacion: UmbralCoincidenciaSchema.optional(),
+  /** Umbral 1:N con buena luz, con barbijo. */
+  umbralIdentificacionBarbijo: UmbralCoincidenciaSchema.optional(),
+  /** Umbral 1:1 con buena luz, con barbijo. */
+  umbralVerificacionBarbijo: UmbralCoincidenciaSchema.optional(),
+  /** Umbral 1:N con poca luz. */
+  umbralIdentificacionPocaLuz: UmbralCoincidenciaSchema.optional(),
+  /** Umbral 1:1 con poca luz. */
+  umbralVerificacionPocaLuz: UmbralCoincidenciaSchema.optional(),
+  /** Umbral 1:N con poca luz, con barbijo. */
+  umbralIdentificacionBarbijoPocaLuz: UmbralCoincidenciaSchema.optional(),
+  /** Umbral 1:1 con poca luz, con barbijo. */
+  umbralVerificacionBarbijoPocaLuz: UmbralCoincidenciaSchema.optional(),
+  /** Calidad mínima de la cara capturada para intentar comparar (`faceScore`, 0–100). */
+  calidadMinima: z.number().int().min(0).max(100).optional(),
+  /** Cabeceo máximo tolerado, en grados (`pitch`). Más bajo = cara más de frente. */
+  cabeceoMaximoGrados: z.number().int().min(0).max(90).optional(),
+  /** Giro lateral máximo tolerado, en grados (`yaw`). */
+  giroMaximoGrados: z.number().int().min(0).max(90).optional(),
+});
+
 /** Configuración de operación deseada. Sparse: campo ausente = no gestionado. */
 export const ConfigOperacionDispositivoSchema = z.object({
   voz: ConfigVozSchema.optional(),
@@ -115,6 +162,7 @@ export const ConfigOperacionDispositivoSchema = z.object({
   pantalla: ConfigPantallaSchema.optional(),
   privacidad: ConfigPrivacidadPantallaSchema.optional(),
   imagenes: ConfigImagenesEventoSchema.optional(),
+  reconocimiento: ConfigReconocimientoFacialSchema.optional(),
 });
 
 /**
@@ -233,6 +281,9 @@ export type IConfigPrivacidadPantalla = z.infer<
   typeof ConfigPrivacidadPantallaSchema
 >;
 export type IConfigImagenesEvento = z.infer<typeof ConfigImagenesEventoSchema>;
+export type IConfigReconocimientoFacial = z.infer<
+  typeof ConfigReconocimientoFacialSchema
+>;
 export type IConfigOperacionDispositivo = z.infer<
   typeof ConfigOperacionDispositivoSchema
 >;

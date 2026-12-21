@@ -4706,6 +4706,31 @@ components:
                   type: boolean
                 guardarImagenCertificada:
                   type: boolean
+          reconocimiento:
+            type: object
+            properties:
+              umbralIdentificacion:
+                type: integer
+              umbralVerificacion:
+                type: integer
+              umbralIdentificacionBarbijo:
+                type: integer
+              umbralVerificacionBarbijo:
+                type: integer
+              umbralIdentificacionPocaLuz:
+                type: integer
+              umbralVerificacionPocaLuz:
+                type: integer
+              umbralIdentificacionBarbijoPocaLuz:
+                type: integer
+              umbralVerificacionBarbijoPocaLuz:
+                type: integer
+              calidadMinima:
+                type: integer
+              cabeceoMaximoGrados:
+                type: integer
+              giroMaximoGrados:
+                type: integer
         configuracion:
           description: 'Bloque reportado por el edge (D51): config real leída del device, knobs soportados/no soportados por ese firmware, diffs contra el deseado, estado de convergencia y back-off.'
           type: object
@@ -4777,6 +4802,31 @@ components:
                       type: boolean
                     guardarImagenCertificada:
                       type: boolean
+              reconocimiento:
+                type: object
+                properties:
+                  umbralIdentificacion:
+                    type: integer
+                  umbralVerificacion:
+                    type: integer
+                  umbralIdentificacionBarbijo:
+                    type: integer
+                  umbralVerificacionBarbijo:
+                    type: integer
+                  umbralIdentificacionPocaLuz:
+                    type: integer
+                  umbralVerificacionPocaLuz:
+                    type: integer
+                  umbralIdentificacionBarbijoPocaLuz:
+                    type: integer
+                  umbralVerificacionBarbijoPocaLuz:
+                    type: integer
+                  calidadMinima:
+                    type: integer
+                  cabeceoMaximoGrados:
+                    type: integer
+                  giroMaximoGrados:
+                    type: integer
             soportados:
               type: array
               items:

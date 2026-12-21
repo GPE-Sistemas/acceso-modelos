@@ -580,6 +580,12 @@ export const AccionesRolSchema = z.enum([
   "Seguridad - Atender eventos",
   "Seguridad - Resolver eventos",
   "Seguridad - Descartar eventos",
+
+  // MODULO ASISTENTE (D70/D81, doc 56). Habilita el chat del asistente IA para
+  // el permiso; el complejo además tiene que tenerlo habilitado para su nivel
+  // (`config.asistente.habilitado` residentes, `habilitadoPersonal` personal).
+  // Una sola acción para los dos: el nivel del permiso decide qué asistente ve.
+  "Asistente - Usar asistente",
 ]);
 
 export const AlcanceRolSchema = z.enum(["Global", "Cliente", "Complejo"]);

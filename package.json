@@ -12,7 +12,8 @@
     "spec",
     "src",
     "README.md",
-    "CLAUDE.md"
+    "CLAUDE.md",
+    "docs"
   ],
   "scripts": {
     "build": "tsc",

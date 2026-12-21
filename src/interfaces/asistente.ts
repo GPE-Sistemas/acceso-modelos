@@ -52,14 +52,34 @@ export const VisitantePropuestaAsistenteSchema = z.object({
   candidatos: z.array(CandidatoVisitanteAsistenteSchema).optional(),
 });
 
+/** Invitados por propuesta: una lista de cumpleaños, no un padrón. */
+export const MAX_VISITANTES_PROPUESTA_ASISTENTE = 100;
+
 export const PropuestaEventoVisitaAsistenteSchema = z.object({
   tipo: TipoEventoVisitaSchema.optional(),
+  /**
+   * Solo el personal del complejo (lista de invitados, D70 F3): la UF a la
+   * que van. El residente no lo manda, su visita va a su unidad.
+   */
+  idUnidadFuncionalDestino: z.string().optional(),
+  /** Etiqueta de la UF destino para la tarjeta ("Lote 42"). */
+  unidadDestino: z.string().optional(),
+  /**
+   * Personal: la visita nace aprobada como autorización forzada (el
+   * propietario la autorizó por mail o teléfono). Exige `Visitas - Forzar
+   * aprobación de eventos`, igual que el formulario.
+   */
+  aprobacionForzada: z.boolean().optional(),
+  motivoAprobacionForzada: z.string().max(500).optional(),
   fechaDesde: z.string(),
   fechaHasta: z.string().optional(),
   recurrencia: RecurrenciaEventoVisitaSchema.optional(),
   permiteAccesoMultiple: z.boolean().optional(),
   observaciones: z.string().optional(),
-  visitantes: z.array(VisitantePropuestaAsistenteSchema).min(1),
+  visitantes: z
+    .array(VisitantePropuestaAsistenteSchema)
+    .min(1)
+    .max(MAX_VISITANTES_PROPUESTA_ASISTENTE),
 });
 
 export const TipoPropuestaAsistenteSchema = z.enum([

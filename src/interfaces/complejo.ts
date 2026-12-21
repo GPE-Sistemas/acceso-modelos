@@ -100,6 +100,10 @@ export const PlanoComplejoSchema = z.object({
  * habilitarlo para los residentes no decide nada sobre la garita, y al revés.
  * `mensajesDiariosPersonal` por permiso; sin valor rige
  * `MENSAJES_DIARIOS_ASISTENTE_PERSONAL_DEFAULT`.
+ *
+ * El flag del complejo no alcanza: el permiso además necesita la acción
+ * `Asistente - Usar asistente` en alguno de sus roles (D81). Así el complejo
+ * puede tenerlo habilitado y darlo solo a algunos usuarios.
  */
 export const ConfigAsistenteComplejoSchema = z.object({
   habilitado: z.boolean().optional(),

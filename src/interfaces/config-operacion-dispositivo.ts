@@ -147,8 +147,8 @@ export const ConfigReconocimientoFacialSchema = z.object({
   umbralIdentificacionBarbijoPocaLuz: UmbralCoincidenciaSchema.optional(),
   /** Umbral 1:1 con poca luz, con barbijo. */
   umbralVerificacionBarbijoPocaLuz: UmbralCoincidenciaSchema.optional(),
-  /** Calidad mínima de la cara capturada para intentar comparar (`faceScore`, 0–100). */
-  calidadMinima: z.number().int().min(0).max(100).optional(),
+  /** Calidad mínima de la cara capturada para intentar comparar (`faceScore`, 0–50: rango declarado por el equipo). */
+  calidadMinima: z.number().int().min(0).max(50).optional(),
   /** Cabeceo máximo tolerado, en grados (`pitch`). Más bajo = cara más de frente. */
   cabeceoMaximoGrados: z.number().int().min(0).max(90).optional(),
   /** Giro lateral máximo tolerado, en grados (`yaw`). */

@@ -94,10 +94,18 @@ export const PlanoComplejoSchema = z.object({
  * Asistente IA de ColivingApp (D70, doc 56). Ausente o `habilitado: false` = sin
  * asistente. `mensajesDiarios` por residente; sin valor rige
  * `MENSAJES_DIARIOS_ASISTENTE_DEFAULT` (asistente.ts).
+ *
+ * `habilitadoPersonal`: el asistente de la web para el personal del complejo
+ * (permisos nivel Complejo: guardia, administración). Va aparte porque
+ * habilitarlo para los residentes no decide nada sobre la garita, y al revés.
+ * `mensajesDiariosPersonal` por permiso; sin valor rige
+ * `MENSAJES_DIARIOS_ASISTENTE_PERSONAL_DEFAULT`.
  */
 export const ConfigAsistenteComplejoSchema = z.object({
   habilitado: z.boolean().optional(),
   mensajesDiarios: z.number().int().positive().optional(),
+  habilitadoPersonal: z.boolean().optional(),
+  mensajesDiariosPersonal: z.number().int().positive().optional(),
 });
 
 /**

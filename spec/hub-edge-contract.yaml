@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Hub edge contract
-  version: 0.31.0
+  version: 0.32.0
   description: 'Contrato HTTP+WS del bundle Hub edge (Angular target=edge). Autoritativo por D42 (2026-05-27).
 
     Cloud (`acceso-api`) y edge (`acceso-edge`) son implementaciones del spec.
@@ -1290,6 +1290,25 @@ paths:
       - panel-guardia
       summary: Vista guardia — guardia
       operationId: panelGuardiaGuardia
+      x-scope: edge-required
+      x-source-bundle: true
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Listado_Entidad'
+  /panel-guardia/autorizaciones-egreso:
+    get:
+      tags:
+      - panel-guardia
+      summary: Vista guardia — autorizaciones permanentes de egreso vigentes hoy
+      description: 'Sólo lectura (D57, doc 44). Permisos UF recortados: nombre, UF y
+        `politicaEgreso.autorizacionPermanente` (`desde` / `hasta`, `YYYY-MM-DD` del
+        calendario del complejo, inclusive; ausente = sin límite). Sin DNI ni username.
+        Requiere "Movimientos - Ver propietarios".'
+      operationId: panelGuardiaAutorizacionesEgreso
       x-scope: edge-required
       x-source-bundle: true
       responses:

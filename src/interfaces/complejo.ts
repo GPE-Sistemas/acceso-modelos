@@ -122,6 +122,18 @@ export const ConfigLorawanComplejoSchema = z.object({
   zonaHorariaMinutos: ZonaHorariaMinutosSchema.optional(),
 });
 
+/** D80: minutos de ventana de la credencial facial del visitante cuando no se configuró. */
+export const CREDENCIAL_VISITANTE_MINUTOS_VENTANA_DEFAULT = 60;
+
+/**
+ * D80 (doc 64 §4): ventana de enrolamiento de la credencial facial del visitante.
+ * `minutosVentana` vale como anticipación (antes del inicio de la visita) y como
+ * margen (después del fin). Ausente = 60.
+ */
+export const ConfigCredencialVisitanteSchema = z.object({
+  minutosVentana: z.number().int().min(0).max(24 * 60).optional(),
+});
+
 export const ConfigComplejoSchema = z.object({
   imagenes: z.object({
       logo: z.string().optional(),
@@ -138,6 +150,8 @@ export const ConfigComplejoSchema = z.object({
   asistente: ConfigAsistenteComplejoSchema.optional(),
   /** Equipos LoRaWAN del complejo (D76). Ausente = rigen los perfiles. */
   lorawan: ConfigLorawanComplejoSchema.optional(),
+  /** Ventana de la credencial facial del visitante (D80). Ausente = 60 min. */
+  credencialVisitante: ConfigCredencialVisitanteSchema.optional(),
 });
 
 export const TipoComplejoSchema = z.enum(["Barrio", "Edificio", "Condominio"]);
@@ -176,6 +190,9 @@ export type IPinScheme = z.infer<typeof PinSchemeSchema>;
 export type IConfigEgresoMenores = z.infer<typeof ConfigEgresoMenoresSchema>;
 export type IConfigAsistenteComplejo = z.infer<typeof ConfigAsistenteComplejoSchema>;
 export type IConfigLorawanComplejo = z.infer<typeof ConfigLorawanComplejoSchema>;
+export type IConfigCredencialVisitante = z.infer<
+  typeof ConfigCredencialVisitanteSchema
+>;
 export type IConfigComplejo = z.infer<typeof ConfigComplejoSchema>;
 export type ITipoComplejo = z.infer<typeof TipoComplejoSchema>;
 export type IComplejo = z.infer<typeof ComplejoSchema>;

@@ -17,6 +17,12 @@ export const EstadoEnrolamientoSchema = z.enum([
   "Fallida", // intento con error tipado (ver ultimoErrorEnrolamiento)
   "Desincronizada", // el sistema cree Enrolada pero el device dice lo contrario (drift)
   "Revocada", // borrada del device
+  // D80 (doc 64 §6): shell de un permiso `Visitante` sin visita en ventana. El
+  // edge borró el device-user pero la credencial sigue vigente y la foto queda en
+  // su cache. No es error ni revocación: `derivarEstadoCredencial` lo excluye del
+  // agregado (igual que `Revocada`) y el edge NO lo re-enrola hasta que abra la
+  // ventana.
+  "FueraDeVentana",
 ]);
 
 /**

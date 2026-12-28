@@ -659,6 +659,22 @@ export const EdgeApplianceLogLineSchema = z.object({
   // en las fuentes agregadas (`sistema`), donde cada línea viene de un
   // proceso distinto y la UI necesita mostrar de quién es.
   origen: z.string().optional(),
+  // Identidad de la línea en las fuentes tipo `file`: la misma línea llega con
+  // el mismo valor en el snapshot y en el stream, aunque `ts` difiera. Formato
+  // `<inodo>:<huella>:<byte>`:
+  //   - inodo: `stat -c %i` del archivo, decimal.
+  //   - huella: primeros 16 hex del sha256 de
+  //     `head -c 4096 <archivo> | head -n 1` (la primera línea con su `\n`,
+  //     hasta 4096 bytes). Cambia al truncar (logrotate `copytruncate`
+  //     conserva el inodo y los bytes vuelven a 0). Mientras la primera línea
+  //     no tenga `\n` ni llegue a 4096 bytes no hay huella y no se envían
+  //     líneas. Si al terminar de leer la huella cambió, se descarta lo leído
+  //     y se lee de nuevo.
+  //   - byte: offset decimal donde empieza la línea, contando desde 0.
+  // El edge sólo envía líneas completas (terminadas en `\n`): una a medio
+  // escribir no va. Para el consumidor es opaco: si está, se deduplica sólo
+  // por `pos`; si no está (journal, helper host viejo), como hasta ahora.
+  pos: z.string().optional(),
 });
 
 export const EdgeApplianceLogsResponseSchema = z.object({

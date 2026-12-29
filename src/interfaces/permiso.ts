@@ -192,6 +192,23 @@ export const DestinoVisitanteSchema = z.object({
 
 export type IDestinoVisitante = z.infer<typeof DestinoVisitanteSchema>;
 
+/**
+ * D80: si el guardia verificó que quien usa un permiso `Visitante` es la persona
+ * del DNI. Mientras `confirmada` sea `false`, ese permiso no se une por DNI con
+ * ningún otro: ni solo (proceso de 5 minutos), ni al cargar la foto, ni al
+ * activar la credencial en la app. Lo marcan así el link y la app al crearlo.
+ * Ausente = permiso cargado por el guardia o anterior a D80.
+ */
+export const IdentidadVisitanteSchema = z.object({
+  confirmada: z.boolean(),
+  /** Timestamp ISO de la confirmación. */
+  fecha: z.string().optional(),
+  /** Permiso del guardia que la confirmó. */
+  idPermisoConfirmacion: z.string().optional(),
+});
+
+export type IIdentidadVisitante = z.infer<typeof IdentidadVisitanteSchema>;
+
 export const PermisoComplejoSchema = z.object({
   ...PermisoBaseFields,
   nivel: z.literal("Complejo"),
@@ -205,6 +222,8 @@ export const PermisoComplejoSchema = z.object({
   idsUnidadesFuncionales: z.array(z.string()).optional(),
   /** Solo categoría 'Visitante'. System-managed: omitido de Create/Update. */
   destinoVisitante: DestinoVisitanteSchema.optional(),
+  /** Solo categoría 'Visitante'. System-managed: omitido de Create/Update. */
+  identidadVisitante: IdentidadVisitanteSchema.optional(),
   // Virtuals
   cliente: ClienteSchema.optional(),
   complejo: ComplejoSchema.optional(),
@@ -280,6 +299,7 @@ export const CreatePermisoSchema = z.discriminatedUnion("nivel", [
       cliente: true,
       complejo: true,
       destinoVisitante: true,
+      identidadVisitante: true,
     })
     .extend({ password: z.string().optional() }),
   PermisoUnidadFuncionalSchema
@@ -318,6 +338,7 @@ export const UpdatePermisoSchema = z.discriminatedUnion("nivel", [
       cliente: true,
       complejo: true,
       destinoVisitante: true,
+      identidadVisitante: true,
     })
     .partial()
     .extend({ nivel: z.literal("Complejo") }),

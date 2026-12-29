@@ -114,29 +114,48 @@ export const CargarCredencialVisitantePorGuardiaSchema = z.object({
 });
 
 /**
- * `POST /portal-visitante/confirmar-credencial` — el guardia verificó que la foto
- * cargada por link es de la persona (D80). acceso-api une al visitante con el
- * permiso de esa persona (por DNI) y deja una sola foto facial: la confirmada.
- * Acción `Visitas - Cargar credencial de visitante`.
+ * `POST /portal-visitante/confirmar-credencial` — el guardia verificó, con el
+ * documento, que la persona que tiene adelante es la del visitante (D80). Vale
+ * para quien cargó la foto por link o desde la app, y para quien activó la app y
+ * todavía no tiene foto. Acción `Visitas - Cargar credencial de visitante`.
+ *
+ * acceso-api une al visitante con los demás permisos de esa persona (por DNI) y
+ * queda uno solo en uso, con una sola foto facial: la que el guardia verificó.
+ *
+ * Cuentas: ninguna recibe una credencial sin que el guardia la haya verificado.
+ *  - Dos cuentas distintas: 409 `CuentasDistintas`, no se modifica nada. El
+ *    complejo libera la que no sea de la persona y se vuelve a confirmar.
+ *  - Una cuenta: queda en el permiso que sigue en uso, y `cuentaVerificada`
+ *    tiene que ser su usuario; si falta o no coincide, 409 `CuentaSinVerificar`.
  */
 export const ConfirmarCredencialVisitanteSchema = z.object({
   idEventoVisita: z.string().min(1),
   idVisitante: z.string().min(1),
-  /** La foto que el guardia tiene a la vista; si cambió, 409. */
-  idCredencial: z.string().min(1),
+  /**
+   * La foto que el guardia tiene a la vista, de cualquiera de los permisos de la
+   * persona. Ausente sólo si no tiene ninguna.
+   */
+  idCredencial: z.string().min(1).optional(),
+  /** Usuario de la cuenta que el guardia verificó que es de la persona. */
+  cuentaVerificada: z.string().min(1).optional(),
 });
 
 export const ConfirmarCredencialVisitanteRespuestaSchema = z.object({
   idPermisoVisitante: z.string(),
-  idCredencial: z.string(),
+  /** Ausente si la persona todavía no cargó ninguna foto. */
+  idCredencial: z.string().optional(),
 });
 
 /** Códigos de rechazo (campo `codigo` del error 409) de la confirmación. */
 export const MotivoRechazoConfirmarCredencialVisitanteSchema = z.enum([
   /** El visitante no tiene DNI, o la visita no está aprobada o ya terminó. */
   "VisitaNoAdmite",
-  /** La foto ya no existe o no es la que cargó este visitante. */
+  /** La foto enviada ya no es la vigente, o hay una foto y no se envió. */
   "FotoCambiada",
+  /** La persona figura con dos cuentas distintas. */
+  "CuentasDistintas",
+  /** Hay una cuenta y `cuentaVerificada` falta o no coincide. */
+  "CuentaSinVerificar",
 ]);
 
 export type IReclamarPermisoVisitante = z.infer<

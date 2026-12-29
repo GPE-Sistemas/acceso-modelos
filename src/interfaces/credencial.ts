@@ -134,7 +134,7 @@ export const CargaPorLinkCredencialSchema = z.object({
   idVisitante: z.string(),
   /** Timestamp ISO de la carga. */
   fecha: z.string(),
-  /** Timestamp ISO en que el guardia verificó a la persona. */
+  /** Timestamp ISO en que el guardia verificó la foto. */
   fechaConfirmacion: z.string().optional(),
   /** Permiso del guardia que la confirmó. */
   idPermisoConfirmacion: z.string().optional(),

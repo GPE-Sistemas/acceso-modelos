@@ -49,6 +49,7 @@ export const OrigenCapturaCredencialSchema = z.enum([
   "App", // selfie calibrada desde la app Coliving
   "Presencial", // capturada por guardia/admin (huella/palma)
   "Importada", // migrada de otro sistema
+  "Link", // D80 (doc 64 §7): el visitante sin cuenta, desde el link de invitación
 ]);
 
 /**

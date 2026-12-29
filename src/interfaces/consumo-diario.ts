@@ -108,6 +108,17 @@ export const ConsumoUnidadResumenSchema = z.object({
   ultimaLectura: z.number().nullable(),
   fechaUltimaLectura: z.string().optional(),
   idsAsignaciones: z.array(z.string()),
+  /**
+   * Solo Electricidad: demanda máxima en kW, tal como la informa el medidor
+   * (OBIS 1.6.0, `demandaMaximaImportada`) en su última lectura del rango. Es
+   * un registro del equipo, que se reinicia ahí: el pico es el del período si
+   * ese reinicio coincide con el corte de facturación. Con varios medidores en
+   * la unidad, el mayor. Sale de `IMedicionDispositivo` (90 días de TTL): un
+   * rango más viejo, o un medidor que no la informa, no lo trae.
+   */
+  demandaMaxima: z.number().optional(),
+  /** Fecha de la lectura que informó `demandaMaxima` (no la del pico). */
+  fechaDemandaMaxima: z.string().optional(),
 });
 
 export const PuntoSerieConsumoSchema = z.object({

@@ -13,15 +13,19 @@ import { RecorridoVisitanteSchema } from "./recorrido-visitante";
 /**
  * `POST /portal-visitante/reclamar` — el visitante, ya logueado (Google/Apple),
  * asocia su cuenta al permiso `Visitante` usando el token del link de invitación
- * de una visita recurrente. El DNI tiene que coincidir con el del visitante de
- * ese link: el link viaja por WhatsApp y podría reenviarse.
+ * de una visita (puntual o recurrente) aprobada y sin terminar. El DNI tiene que
+ * coincidir con el del visitante de ese link: el link viaja por WhatsApp y podría
+ * reenviarse.
  */
 export const ReclamarPermisoVisitanteSchema = z.object({
   token: z.string().min(1),
   dni: z.string().min(1),
 });
 
-/** Una visita recurrente vigente del visitante, tal como la ve él (§9). */
+/**
+ * Una visita del visitante, tal como la ve él (§9): recurrente vigente, o
+ * puntual aprobada y sin terminar (D80; sin `recurrencia`).
+ */
 export const VisitaDeVisitanteSchema = z.object({
   idEventoVisita: z.string(),
   /** El `IVisitante` de esa UF que apunta al permiso. */
@@ -36,7 +40,10 @@ export const VisitaDeVisitanteSchema = z.object({
   recurrencia: RecurrenciaEventoVisitaSchema.optional(),
   fechaDesde: z.string().optional(),
   fechaHasta: z.string().optional(),
-  /** Si la franja de la recurrencia contiene el momento de la consulta. */
+  /**
+   * Si la franja de la visita contiene el momento de la consulta: la de la
+   * recurrencia, o `fechaDesde`–`fechaHasta` en una puntual.
+   */
   enHorario: z.boolean(),
   /** Si está dentro del destino marcado vigente. */
   marcada: z.boolean(),
@@ -106,6 +113,32 @@ export const CargarCredencialVisitantePorGuardiaSchema = z.object({
   fotoCredencial: z.string().min(1),
 });
 
+/**
+ * `POST /portal-visitante/confirmar-credencial` — el guardia verificó que la foto
+ * cargada por link es de la persona (D80). acceso-api une al visitante con el
+ * permiso de esa persona (por DNI) y deja una sola foto facial: la confirmada.
+ * Acción `Visitas - Cargar credencial de visitante`.
+ */
+export const ConfirmarCredencialVisitanteSchema = z.object({
+  idEventoVisita: z.string().min(1),
+  idVisitante: z.string().min(1),
+  /** La foto que el guardia tiene a la vista; si cambió, 409. */
+  idCredencial: z.string().min(1),
+});
+
+export const ConfirmarCredencialVisitanteRespuestaSchema = z.object({
+  idPermisoVisitante: z.string(),
+  idCredencial: z.string(),
+});
+
+/** Códigos de rechazo (campo `codigo` del error 409) de la confirmación. */
+export const MotivoRechazoConfirmarCredencialVisitanteSchema = z.enum([
+  /** El visitante no tiene DNI, o la visita no está aprobada o ya terminó. */
+  "VisitaNoAdmite",
+  /** La foto ya no existe o no es la que cargó este visitante. */
+  "FotoCambiada",
+]);
+
 export type IReclamarPermisoVisitante = z.infer<
   typeof ReclamarPermisoVisitanteSchema
 >;
@@ -124,4 +157,13 @@ export type ICargarMiCredencialVisitante = z.infer<
 >;
 export type ICargarCredencialVisitantePorGuardia = z.infer<
   typeof CargarCredencialVisitantePorGuardiaSchema
+>;
+export type IConfirmarCredencialVisitante = z.infer<
+  typeof ConfirmarCredencialVisitanteSchema
+>;
+export type IConfirmarCredencialVisitanteRespuesta = z.infer<
+  typeof ConfirmarCredencialVisitanteRespuestaSchema
+>;
+export type IMotivoRechazoConfirmarCredencialVisitante = z.infer<
+  typeof MotivoRechazoConfirmarCredencialVisitanteSchema
 >;

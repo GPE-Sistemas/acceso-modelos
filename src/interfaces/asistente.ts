@@ -195,6 +195,14 @@ export const ToolMensajeAsistenteSchema = z.object({
   ok: z.boolean(),
   ms: z.number().optional(),
   error: z.string().optional(),
+  /**
+   * Input (JSON) y resultado que vio el modelo, recortados. Son para reproducir
+   * la consulta en el historial de los turnos siguientes: sin esto el modelo ve
+   * su respuesta sin la herramienta que la respalda y la desmiente. Vencen con
+   * el mensaje y no se devuelven a la app.
+   */
+  input: z.string().optional(),
+  resultado: z.string().optional(),
 });
 
 // ─── Feedback del residente (👍/👎) ─────────────────────────────────────────
@@ -444,6 +452,42 @@ export const ResumenUsoAsistenteSchema = z.object({
 });
 
 /**
+ * Una conversación en los logs de uso (`GET /asistente/usos/conversaciones`):
+ * los turnos agrupados por `idConversacion`. Los filtros eligen QUÉ
+ * conversaciones aparecen (las que tienen algún turno que coincide); los
+ * totales son siempre de la conversación entera.
+ */
+export const ConversacionUsoAsistenteSchema = z.object({
+  /** Ausente en un turno rechazado por cupo antes de abrir la conversación. */
+  idConversacion: z.string().optional(),
+  /** Primer turno: identifica la fila cuando no hay `idConversacion`. */
+  idPrimerUso: z.string(),
+  idComplejo: z.string().optional(),
+  complejo: z.string().optional(),
+  idPermiso: z.string().optional(),
+  username: z.string().optional(),
+  /** Nombre formal del permiso o, si no tiene, el de la cuenta. */
+  nombreUsuario: z.string().optional(),
+  plataforma: z.string().optional(),
+  inicio: z.string(),
+  ultimaActividad: z.string(),
+  turnos: z.number(),
+  /** Turnos que cumplen el filtro pedido. */
+  coincidencias: z.number(),
+  /** Primer mensaje; ausente si el texto ya venció. */
+  primerTexto: z.string().optional(),
+  tools: z.array(z.string()),
+  porResultado: z.record(z.string(), z.number()),
+  positivas: z.number(),
+  negativas: z.number(),
+  tokensEntrada: z.number(),
+  tokensSalida: z.number(),
+  tokensCacheLectura: z.number(),
+  tokensCacheEscritura: z.number(),
+  costoUsd: z.number(),
+});
+
+/**
  * Body de `POST /asistente/propuestas/:id/confirmar`: la propuesta tal como la
  * dejó el residente en la tarjeta (editada y con los candidatos elegidos).
  */
@@ -507,6 +551,9 @@ export type IResultadoConfirmacionAsistente = z.infer<
   typeof ResultadoConfirmacionAsistenteSchema
 >;
 export type IPropuestaAsistente = z.infer<typeof PropuestaAsistenteSchema>;
+export type IConversacionUsoAsistente = z.infer<
+  typeof ConversacionUsoAsistenteSchema
+>;
 export type IToolMensajeAsistente = z.infer<typeof ToolMensajeAsistenteSchema>;
 export type IConversacionAsistente = z.infer<typeof ConversacionAsistenteSchema>;
 export type ICreateConversacionAsistente = z.infer<

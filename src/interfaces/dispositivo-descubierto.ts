@@ -68,14 +68,16 @@ export const DispositivoDescubiertoCapabilitiesSchema = z.object({
 /**
  * Resultado de la autoconfiguración de un gateway LoRaWAN descubierto (D66,
  * doc 53 §3.7). Lo escribe el EDGE (se pisa entero en cada publicación):
- *  - `Configurado`: estaba de fábrica (o en el NS embebido) y el edge lo llevó
- *    a Semtech UDP → este edge, AU915 sub-banda 6.
- *  - `YaConfigurado`: ya apuntaba a este edge; no hubo que tocarlo.
- *  - `Ajeno`: apunta a OTRO servidor (TTN, otro ChirpStack). No se toca: puede
- *    ser de otro sistema y reconfigurarlo le cortaría el servicio.
+ *  - `DeFabrica`: acepta `root`/`root` y no apunta a otro servidor. El edge
+ *    sólo lo leyó; no le cambió nada y espera que alguien lo acepte.
+ *  - `Ajeno`: acepta `root`/`root` pero apunta a OTRO servidor (TTN, otro
+ *    ChirpStack). No se toca: puede ser de otro sistema.
  *  - `CredencialNoDeFabrica`: no acepta `root`/`root`; se adopta a mano.
  *  - `Inalcanzable` / `Error`: no se pudo relevar.
- * Con `Configurado` / `YaConfigurado` acceso-api crea solo el `IDispositivo`.
+ *  - `Configurado` / `YaConfigurado`: los informan edges anteriores a
+ *    `DeFabrica`, que configuraban antes de la aceptación.
+ * Ningún resultado da de alta el gateway: hace falta que alguien lo acepte
+ * (`POST /dispositivos-descubiertos/:id/adoptar-gateway`).
  */
 export const ResultadoAutoconfigGatewaySchema = z.enum([
   "Configurado",
@@ -84,6 +86,7 @@ export const ResultadoAutoconfigGatewaySchema = z.enum([
   "CredencialNoDeFabrica",
   "Inalcanzable",
   "Error",
+  "DeFabrica",
 ]);
 
 export const AutoconfigGatewayDescubiertoSchema = z.object({
@@ -289,12 +292,14 @@ export const AdoptarDispositivoResponseSchema = z.object({
 });
 
 // ── Adopción manual de un gateway LoRaWAN (D66) ───────────────────────────
-// Body del POST /dispositivos-descubiertos/:id/adoptar-gateway: el gateway no
-// aceptó la credencial de fábrica (o el operador prefiere adoptarlo a mano). La
-// credencial se guarda cifrada; el edge la usa para configurarlo y la rota.
+// Body del POST /dispositivos-descubiertos/:id/adoptar-gateway: acepta un
+// gateway descubierto. Sin `credUser` ni `credPass` se usa la de fábrica, y
+// sólo vale si el edge informó que el gateway la acepta. Con credencial van los
+// dos campos (el servidor rechaza uno solo). Se guarda cifrada; el edge la usa
+// para configurar el gateway y la rota.
 export const AdoptarGatewaySchema = z.object({
-  credUser: z.string().min(1),
-  credPass: z.string().min(1),
+  credUser: z.string().min(1).optional(),
+  credPass: z.string().min(1).optional(),
   nombre: z.string().optional(),
 });
 

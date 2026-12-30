@@ -104,7 +104,7 @@ export type ITramoTarifa = z.infer<typeof TramoTarifaSchema>;
 export const TarifaServicioSchema = z.object({
   vigenteDesde: z.string().regex(/^\d{4}-\d{2}$/),
   cargoFijo: z.number().nonnegative().optional(),
-  tramos: z.array(TramoTarifaSchema).min(1),
+  tramos: z.array(TramoTarifaSchema).min(1).max(50),
 });
 export type ITarifaServicio = z.infer<typeof TarifaServicioSchema>;
 
@@ -116,7 +116,7 @@ export const ConfigServicioSchema = z.object({
   /** Default `SoloInformar`. */
   tratamientoConsumoComun: TratamientoConsumoComunSchema.optional(),
   /** Solo `PrecioUnitario` (con `ProrrateoFactura` el precio sale de la factura). */
-  tarifas: z.array(TarifaServicioSchema).optional(),
+  tarifas: z.array(TarifaServicioSchema).max(500).optional(),
   /** Períodos que promedia la estimación (`sinLectura: 'Estimar'`). Default 3. */
   periodosPromedioEstimacion: z.number().int().min(1).max(12).optional(),
   /** false = se cierra y se informa, pero no entra en la liquidación de expensas. */
@@ -133,7 +133,7 @@ export const ConfigServiciosComplejoSchema = z.object({
   /** Sin `corte` no corre el job de cierre. */
   corte: CorteServiciosSchema.optional(),
   sinLectura: PoliticaSinLecturaSchema.optional(),
-  servicios: z.array(ConfigServicioSchema).optional(),
+  servicios: z.array(ConfigServicioSchema).max(10).optional(),
   // Populate
   cliente: ClienteSchema.optional(),
   complejo: ComplejoSchema.optional(),

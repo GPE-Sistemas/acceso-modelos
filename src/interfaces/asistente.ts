@@ -39,6 +39,9 @@ export const CandidatoVisitanteAsistenteSchema = z.object({
   global: z.boolean().optional(),
 });
 
+/** Holgado respecto de los que propone la API (5). */
+export const MAX_CANDIDATOS_VISITANTE_ASISTENTE = 20;
+
 /**
  * Un visitante de la propuesta. Queda resuelto con `idVisitante` (existente) o
  * con `nombre` (+ `apellido`/`dni`) para darlo de alta al confirmar. Con
@@ -49,7 +52,10 @@ export const VisitantePropuestaAsistenteSchema = z.object({
   nombre: z.string().optional(),
   apellido: z.string().optional(),
   dni: z.string().optional(),
-  candidatos: z.array(CandidatoVisitanteAsistenteSchema).optional(),
+  candidatos: z
+    .array(CandidatoVisitanteAsistenteSchema)
+    .max(MAX_CANDIDATOS_VISITANTE_ASISTENTE)
+    .optional(),
 });
 
 /** Invitados por propuesta: una lista de cumpleaños, no un padrón. */

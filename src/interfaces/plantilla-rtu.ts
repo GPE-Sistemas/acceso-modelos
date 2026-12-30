@@ -99,7 +99,8 @@ export const ComandoPlantillaRtuSchema = z.object({
   /** Dirección cruda (40100 → 99). */
   registro: z.number().int().min(0).max(65535),
   /** FC6: un valor; FC16: uno por registro desde `registro`. */
-  valores: z.array(z.number().int().min(0).max(65535)).min(1),
+  // 123 = máximo de registros de un FC16 de Modbus.
+  valores: z.array(z.number().int().min(0).max(65535)).min(1).max(123),
   /** Señal de la bomba (sin prefijo) que confirma la orden. */
   confirmacion: z.object({
     clave: z.string(),
@@ -128,7 +129,7 @@ export const PlantillaRtuSchema = z.object({
   cantidadBombas: z.number().int().min(1).max(8),
   canales: z.array(CanalPlantillaRtuSchema).max(16),
   entradas: z.array(EntradaPlantillaRtuSchema).max(4).optional(),
-  comandos: z.array(ComandoPlantillaRtuSchema).optional(),
+  comandos: z.array(ComandoPlantillaRtuSchema).max(64).optional(),
   // Populate
   cliente: ClienteSchema.optional(),
 });

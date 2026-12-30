@@ -95,7 +95,7 @@ export const ControlEstacionBombeoSchema = z.object({
   vaciado: VaciadoControlBombeoSchema.optional(),
   /** `_id` de las bombas excluidas del automático (mantenimiento): el
    *  controlador las deja paradas. */
-  bombasFueraDeServicio: z.array(z.string()).optional(),
+  bombasFueraDeServicio: z.array(z.string()).max(64).optional(),
   /** Sin nivel fresco durante este tiempo ⇒ el controlador suelta el control. */
   nivelSinActualizarSegundos: z.number().int().min(20).max(600),
   /** Una orden manual (F7) suspende el automático de esa bomba este tiempo. */

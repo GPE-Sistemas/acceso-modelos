@@ -65,6 +65,9 @@ export const ValorEstadoBombeoSchema = z.object({
   medidoEn: z.string().optional(),
 });
 
+/** Tope de bombas por estación; muy por encima de una instalación real. */
+export const MAX_BOMBAS_ESTACION = 64;
+
 export const EstacionBombeoSchema = z.object({
   _id: z.string().optional(),
   fechaCreacion: z.string().optional(),
@@ -82,7 +85,7 @@ export const EstacionBombeoSchema = z.object({
    *  (huecos = más de 3 intervalos sin dato) dependen de él. */
   intervaloReporteSegundos: z.number().int().min(10).max(64800),
   pozo: PozoEstacionBombeoSchema.optional(),
-  bombas: z.array(BombaEstacionSchema),
+  bombas: z.array(BombaEstacionSchema).max(MAX_BOMBAS_ESTACION),
   // --- Calculados (los escribe la ingesta de acceso-api) ---
   /** Clave completa (`pozo.nivel_m`, `b1.marcha`) → valor actual. */
   ultimoEstado: z.record(z.string(), ValorEstadoBombeoSchema).optional(),

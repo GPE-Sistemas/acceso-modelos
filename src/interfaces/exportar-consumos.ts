@@ -145,6 +145,7 @@ export const COLUMNAS_EXPORTAR_CIERRES: readonly ColumnaExportarConsumo<
 
 /** Tope del rango: el mismo del resumen. */
 export const MAX_DIAS_EXPORTAR_CONSUMOS = 366;
+export const MAX_UNIDADES_EXPORTAR_CONSUMOS = 10_000;
 /** Tope de filas de la hoja Lecturas: arriba de esto se pide acotar. */
 export const MAX_FILAS_LECTURAS_EXPORTAR = 300_000;
 
@@ -153,12 +154,18 @@ const DiaSchema = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
 export const ExportarConsumosSchema = z.object({
   /** Obligatorio salvo nivel Complejo (se toma del permiso). */
   idComplejo: z.string().optional(),
-  servicios: z.array(ServicioMedidoSchema).min(1),
+  servicios: z
+    .array(ServicioMedidoSchema)
+    .min(1)
+    .max(ServicioMedidoSchema.options.length),
   /** Días del complejo, inclusive. */
   desde: DiaSchema,
   hasta: DiaSchema,
   /** Filtro por unidades. Ausente o vacío = todas las que tienen medidor en el rango. */
-  idsUnidadesFuncionales: z.array(z.string()).optional(),
+  idsUnidadesFuncionales: z
+    .array(z.string())
+    .max(MAX_UNIDADES_EXPORTAR_CONSUMOS)
+    .optional(),
   /** Filtro por grupo de unidades (se cruza con `idsUnidadesFuncionales` si vienen los dos). */
   idGrupoUnidadFuncional: z.string().optional(),
   /** Solo unidades con algún día no `Completo` (sin calcular o sospechoso). */
@@ -168,12 +175,24 @@ export const ExportarConsumosSchema = z.object({
   /** Una hoja por unidad. Default true; false = solo Resumen (+ anexos). */
   hojaPorUnidad: z.boolean().optional(),
   columnas: z.object({
-    resumen: z.array(ColumnaResumenConsumoSchema).min(1),
-    diario: z.array(ColumnaDiariaConsumoSchema).min(1),
+    resumen: z
+      .array(ColumnaResumenConsumoSchema)
+      .min(1)
+      .max(ColumnaResumenConsumoSchema.options.length),
+    diario: z
+      .array(ColumnaDiariaConsumoSchema)
+      .min(1)
+      .max(ColumnaDiariaConsumoSchema.options.length),
     /** Ausente = sin hoja Lecturas. Pide además `Hardware - Ver mediciones de dispositivo`. */
-    lecturas: z.array(ColumnaLecturaConsumoSchema).optional(),
+    lecturas: z
+      .array(ColumnaLecturaConsumoSchema)
+      .max(ColumnaLecturaConsumoSchema.options.length)
+      .optional(),
     /** Ausente = sin hoja Cierres. */
-    cierres: z.array(ColumnaCierreConsumoSchema).optional(),
+    cierres: z
+      .array(ColumnaCierreConsumoSchema)
+      .max(ColumnaCierreConsumoSchema.options.length)
+      .optional(),
   }),
 });
 

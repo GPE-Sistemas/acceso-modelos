@@ -80,7 +80,7 @@ export const VisitaDeVisitanteSchema = z.object({
  * fin del día si alguna no tiene horario).
  */
 export const MarcarDestinoVisitanteSchema = z.object({
-  idsEventosVisita: z.array(z.string()).min(1),
+  idsEventosVisita: z.array(z.string()).min(1).max(500),
   hasta: z.string().optional(),
 });
 

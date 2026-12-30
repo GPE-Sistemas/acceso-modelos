@@ -35,7 +35,7 @@ export const EstadoAprobacionEventoVisitaSchema = z.enum([
 
 export const RecurrenciaEventoVisitaSchema = z.object({
   /** 0..6 (0=domingo). Si incluye los 7, equivale a "todos los días". */
-  diasSemana: z.array(z.number()),
+  diasSemana: z.array(z.number()).max(7),
   /** 'HH:mm' — ventana intra-día opcional */
   horaDesde: z.string().optional(),
   /** 'HH:mm' — si horaHasta < horaDesde se interpreta cruzando medianoche. */

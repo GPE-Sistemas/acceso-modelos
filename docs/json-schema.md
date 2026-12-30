@@ -29,6 +29,10 @@ JSON Schema captura **forma estructural**: campos, tipos, opcional/requerido, en
 - Hoy: cero `.refine()` y cero `.transform()` en `src/` (verificado al cierre de D42).
 - Si se suman a futuro: la regla custom queda como deuda implícita; el edge puede aceptar payload que cloud rechaza luego al sync. **Mitigación**: convertir regla a validación estructural (regex, enum, min/max) cuando es viable; documentar en este archivo si no.
 
+### Arrays de entrada: siempre con `.max()`
+
+Todo array de un schema que valida un body o query lleva `.max()`. Sin tope, `zod` acumula un error por cada elemento inválido y un request chico consume cientos de MB (GHSA-mrhx-c7xc-m3w5). El tope va holgado respecto del uso real.
+
 ### Discriminated unions
 
 Las 6 discriminated unions actuales (`PermisoSchema`, `CreatePermisoSchema`, `UpdatePermisoSchema` derivadas de `PermisoBaseFields` + `RolSchema` family) se emiten como `{"oneOf": [...]}` con cada variante embedded. Output válido OpenAPI 3.0. Si después se quiere el keyword `discriminator` OpenAPI completo (mapping variant→ref explícito), sumar `zod-to-openapi` lib en sprint separado — la lib requiere registration explícita pero produce discriminator-aware spec.

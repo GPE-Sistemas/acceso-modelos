@@ -205,6 +205,13 @@ export const IdentidadVisitanteSchema = z.object({
   fecha: z.string().optional(),
   /** Permiso del guardia que la confirmó. */
   idPermisoConfirmacion: z.string().optional(),
+  /**
+   * Usuarios de las cuentas que el guardia liberó al confirmar. Una cuenta de la
+   * lista no puede reclamar este permiso ni sumarle visitas, desde ningún link,
+   * hasta que el guardia la elija en otra confirmación. Al unir permisos se unen
+   * las listas. Son datos de terceros: no se devuelven al visitante ni a su app.
+   */
+  cuentasLiberadas: z.array(z.string()).optional(),
 });
 
 export type IIdentidadVisitante = z.infer<typeof IdentidadVisitanteSchema>;

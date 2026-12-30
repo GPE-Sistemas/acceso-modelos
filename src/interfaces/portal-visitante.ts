@@ -22,11 +22,29 @@ import { RecorridoVisitanteSchema } from "./recorrido-visitante";
  * sin esperar al guardia: lo que une es la cuenta, no sólo el DNI. Sumarla no
  * cuenta como confirmación (`identidadVisitante` queda como estaba). Con otra
  * cuenta, otro complejo u otro DNI queda separada hasta que el guardia confirme.
+ *
+ * `IVisitante.permisoVisitantePorDni` no frena a la cuenta que ya tiene ese
+ * permiso: esa suma la visita. Frena a las que todavía no lo tienen.
+ *
+ * Una cuenta que el guardia liberó de ese permiso
+ * (`identidadVisitante.cuentasLiberadas`) no lo reclama ni le suma visitas, desde
+ * ningún link: 409 con `codigo` `CuentaLiberada`
+ * (`MotivoRechazoReclamarPermisoVisitanteSchema`), sin datos de la persona.
  */
 export const ReclamarPermisoVisitanteSchema = z.object({
   token: z.string().min(1),
   dni: z.string().min(1),
 });
+
+/** Códigos de rechazo (campo `codigo` del error 409) de reclamar. */
+export const MotivoRechazoReclamarPermisoVisitanteSchema = z.enum([
+  /**
+   * El guardia liberó esta cuenta de la credencial. La respuesta lleva sólo
+   * `codigo` y un mensaje genérico: si fue un error, lo corrige el guardia
+   * volviendo a confirmar a la persona.
+   */
+  "CuentaLiberada",
+]);
 
 /**
  * Una visita del visitante, tal como la ve él (§9): recurrente vigente, o
@@ -132,8 +150,15 @@ export const CargarCredencialVisitantePorGuardiaSchema = z.object({
  * La pantalla las pide antes (`CuentasParaConfirmarRespuestaSchema`) y el guardia
  * elige cuál es de la persona, o ninguna.
  *  - La elegida queda en el permiso que sigue en uso. Las demás se liberan en el
- *    mismo paso: dejan de estar asociadas y ya no ven las visitas ni la foto.
- *  - Si las cuentas de la persona ya no son las de `cuentasVistas`: 409
+ *    mismo paso: dejan de estar asociadas, ya no ven las visitas ni la foto y
+ *    quedan en `identidadVisitante.cuentasLiberadas`.
+ *  - Un error se corrige confirmando otra vez: la pantalla muestra también las
+ *    liberadas y, si el guardia elige una, sale de la lista y queda como la
+ *    cuenta de la persona. Las que no elige siguen liberadas.
+ *  - `cuentasVistas` lleva todas las mostradas, asociadas y liberadas, y
+ *    `cuentasLiberadasVistas` cuáles de ellas estaban marcadas como liberadas.
+ *  - Si hoy cambió cualquiera de los dos conjuntos (una cuenta nueva, una que ya
+ *    no está, o una que pasó de asociada a liberada o al revés): 409
  *    `CuentasCambiadas`, no se modifica nada.
  *  - `cuentaVerificada` tiene que ser `null` o una de `cuentasVistas` (400).
  *
@@ -142,8 +167,8 @@ export const CargarCredencialVisitantePorGuardiaSchema = z.object({
  * primero se carga otra (`credencial-por-guardia`) y después se confirma.
  *
  * Los demás visitantes que quedan en ese permiso pasan a
- * `permisoVisitantePorDni`: desde sus links no se activa la credencial, así una
- * cuenta liberada no la recupera.
+ * `permisoVisitantePorDni`: desde sus links no se activa la credencial en una
+ * cuenta que todavía no la tenga.
  */
 export const ConfirmarCredencialVisitanteSchema = z.object({
   idEventoVisita: z.string().min(1),
@@ -154,21 +179,23 @@ export const ConfirmarCredencialVisitanteSchema = z.object({
    */
   idCredencial: z.string().min(1).optional(),
   /**
-   * Los `usuario` de todas las cuentas que la pantalla le mostró al guardia.
-   * Vacío si no había ninguna.
+   * Los `usuario` de todas las cuentas que la pantalla le mostró al guardia,
+   * incluidas las liberadas. Vacío si no había ninguna.
    */
   cuentasVistas: z.array(z.string().min(1)),
+  /** Las de `cuentasVistas` que se mostraron como liberadas. */
+  cuentasLiberadasVistas: z.array(z.string().min(1)),
   /**
    * La cuenta que el guardia verificó que es de la persona. `null` = ninguna, y
-   * se liberan todas. Obligatorio: si falta se rechaza.
+   * se liberan todas las asociadas. Obligatorio: si falta se rechaza.
    */
   cuentaVerificada: z.string().min(1).nullable(),
 });
 
 /**
- * `GET /portal-visitante/confirmar-credencial` — las cuentas que hoy tiene la
- * persona, para que el guardia las reconozca antes de confirmar. Misma acción que
- * la confirmación.
+ * `GET /portal-visitante/confirmar-credencial` — las cuentas asociadas hoy a la
+ * persona y las que se le liberaron, para que el guardia las reconozca antes de
+ * confirmar. Misma acción que la confirmación.
  */
 export const CuentasParaConfirmarQuerySchema = z.object({
   idEventoVisita: z.string().min(1),
@@ -180,6 +207,8 @@ export const CuentaDeVisitanteSchema = z.object({
   usuario: z.string(),
   nombre: z.string().optional(),
   email: z.string().optional(),
+  /** El guardia la liberó antes: elegirla la vuelve a asociar. */
+  liberada: z.boolean(),
 });
 
 export const CuentasParaConfirmarRespuestaSchema = z.object({
@@ -198,12 +227,15 @@ export const MotivoRechazoConfirmarCredencialVisitanteSchema = z.enum([
   "VisitaNoAdmite",
   /** La foto enviada ya no es la vigente, o hay una foto y no se envió. */
   "FotoCambiada",
-  /** Las cuentas de la persona ya no son las que vio el guardia. */
+  /** Las cuentas, asociadas o liberadas, ya no son las que vio el guardia. */
   "CuentasCambiadas",
 ]);
 
 export type IReclamarPermisoVisitante = z.infer<
   typeof ReclamarPermisoVisitanteSchema
+>;
+export type IMotivoRechazoReclamarPermisoVisitante = z.infer<
+  typeof MotivoRechazoReclamarPermisoVisitanteSchema
 >;
 export type IVisitaDeVisitante = z.infer<typeof VisitaDeVisitanteSchema>;
 export type IMarcarDestinoVisitante = z.infer<

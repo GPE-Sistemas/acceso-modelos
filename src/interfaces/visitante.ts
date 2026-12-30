@@ -115,6 +115,15 @@ export const VisitanteSchema = z.object({
      */
     idPermisoVisitante: z.string().optional(),
     /**
+     * D80: `idPermisoVisitante` se completó sólo porque coincide el DNI, sin que
+     * nadie verificara a la persona. Sirve para reconocerla en el ingreso, pero
+     * no para que desde el link de ESTE visitante se active en la app la
+     * credencial de ese permiso. La confirmación del guardia lo pone en `false`
+     * en el visitante confirmado y en `true` en los demás de ese permiso.
+     * Ausente = vínculo directo o anterior a D80. System-managed.
+     */
+    permisoVisitantePorDni: z.boolean().optional(),
+    /**
      * Licencia de conducir (D69). System-managed: la escribe el alta del
      * movimiento (`licenciaConductor` en `POST /ingresos-egresos`), nunca un
      * PUT del visitante.
@@ -142,6 +151,7 @@ export const CreateVisitanteSchema = VisitanteSchema.omit({
   validadoPorInvitado: true,
   fechaUltimaValidacionInvitado: true,
   idPermisoVisitante: true,
+  permisoVisitantePorDni: true,
   licenciaConducir: true,
   cliente: true,
   complejo: true,
@@ -157,6 +167,7 @@ export const UpdateVisitanteSchema = VisitanteSchema.omit({
   validadoPorInvitado: true,
   fechaUltimaValidacionInvitado: true,
   idPermisoVisitante: true,
+  permisoVisitantePorDni: true,
   licenciaConducir: true,
   cliente: true,
   complejo: true,

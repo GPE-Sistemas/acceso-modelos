@@ -47,22 +47,33 @@ export const InvitacionVisitaPublicaSchema = z.object({
   /**
    * D63 (doc 50 §5.1): el evento es una recurrente vigente, así que la página
    * ofrece "Activá tu credencial en la app". El mismo token del link se usa en
-   * `POST /portal-visitante/reclamar`.
+   * `POST /portal-visitante/reclamar`. Sigue siendo sólo para recurrentes: la
+   * web la usa además para esconder el formulario de datos. Para ofrecer la app
+   * en una puntual se mira `permiteCargarCredencialFacial`.
    */
   permiteActivarCredencial: z.boolean().optional(),
   /**
    * D80 (doc 64 §7): la página ofrece cargar la foto de la credencial facial sin
    * cuenta. `false` si el visitante es global, la visita no está aprobada o ya
-   * terminó, o el complejo no tiene terminal facial en un acceso de visitas.
+   * terminó, el complejo no tiene terminal facial en un acceso de visitas, la
+   * credencial ya tiene cuenta, o la foto la cargó o confirmó el guardia.
    */
   permiteCargarCredencialFacial: z.boolean().optional(),
   /**
-   * D80 decisión 14 (doc 64 §7): el visitante ya tiene credencial facial cargada,
-   * así que la página ofrece "Borrar mi foto". `false`/ausente si es global o no
-   * tiene credencial. No depende de que la visita siga aprobada o vigente: sólo
-   * del token vigente.
+   * D80 decisión 14 (doc 64 §7): este visitante cargó una foto desde el link,
+   * así que la página ofrece "Borrar mi foto". `false`/ausente si es global, si
+   * no cargó ninguna o si la credencial ya tiene cuenta. No mira las fotos de
+   * otros visitantes, aunque tengan el mismo DNI. No depende de que la visita
+   * siga aprobada o vigente: sólo del token vigente.
    */
   permiteBorrarCredencialFacial: z.boolean().optional(),
+  /**
+   * D80: la credencial de ESTE visitante ya tiene cuenta en la app, así que la
+   * foto se maneja sólo desde ahí y la página ofrece abrirla
+   * (`colivingapp://reclamar?token=…`). Se informa sobre el permiso del propio
+   * visitante del link, nunca sobre otro que coincida por DNI.
+   */
+  credencialConCuenta: z.boolean().optional(),
 });
 
 /**
@@ -94,7 +105,8 @@ export type ICompletarInvitacionVisita = z.infer<
  * Respuestas: 401/410 token inválido o vencido; 403 visitante global; 409 visita
  * no aprobada por la UF y el complejo o ya terminada; 409 DNI distinto del
  * visitante; 409 DNI de un residente con facial; 409 complejo sin terminal facial
- * en un acceso de visitas; 201 con `CredencialPorLinkRespuestaSchema`.
+ * en un acceso de visitas; 409 credencial con cuenta o foto verificada por el
+ * guardia; 429 demasiados DNI fallidos; 201 con `CredencialPorLinkRespuestaSchema`.
  */
 export const CargarCredencialPorLinkSchema = z.object({
   dni: z.string().min(1),
@@ -112,6 +124,12 @@ export const MotivoRechazoCredencialPorLinkSchema = z.enum([
   "DniDistinto",
   "ResidenteConFacial",
   "ComplejoSinTerminalVisitas",
+  /** La credencial del visitante tiene cuenta: se maneja desde la app. */
+  "CredencialConCuenta",
+  /** La foto la cargó o confirmó el guardia: el link no la reemplaza. */
+  "FotoVerificada",
+  /** 429: 5 DNI fallidos en este link; reintentar en 15 minutos. */
+  "DemasiadosIntentos",
 ]);
 
 export const CredencialPorLinkRespuestaSchema = z.object({
@@ -136,11 +154,13 @@ export type ICredencialPorLinkRespuesta = z.infer<
  * (público, JSON; POST y no DELETE para no mandar el DNI en la URL ni depender de
  * body en DELETE). Mismo token del link. Hace el `delete()` real de la credencial
  * del permiso `Visitante`: borra credencial y foto, y el edge saca la cara de los
- * terminales y del cache.
+ * terminales y del cache. Sólo alcanza a la foto que cargó ese visitante desde el
+ * link (`ICredencial.cargaPorLink.idVisitante`).
  *
  * Respuestas: 200 con `BorrarCredencialPorLinkRespuestaSchema`; 401/410 token
  * inválido o vencido; 403 visitante global; 409 `DniDistinto`; 404 `SinCredencial`
- * (la persona no tiene credencial cargada). No exige visita aprobada ni vigente.
+ * (el visitante no cargó ninguna foto); 409 `CredencialConCuenta`; 429
+ * `DemasiadosIntentos`. No exige visita aprobada ni vigente.
  */
 export const BorrarCredencialPorLinkSchema = z.object({
   dni: z.string().min(1),
@@ -150,6 +170,8 @@ export const BorrarCredencialPorLinkSchema = z.object({
 export const MotivoRechazoBorrarCredencialPorLinkSchema = z.enum([
   "DniDistinto",
   "SinCredencial",
+  "CredencialConCuenta",
+  "DemasiadosIntentos",
 ]);
 
 export const BorrarCredencialPorLinkRespuestaSchema = z.object({

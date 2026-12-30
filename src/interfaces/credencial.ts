@@ -121,6 +121,25 @@ export const DatosCredencialSchema = z.object({
   patente: z.string().optional(),
 });
 
+/**
+ * D80: procedencia y verificación de una foto de visitante cargada desde el link
+ * de invitación. Es lo que dice quién la cargó: `IVisitante.idPermisoVisitante`
+ * NO sirve como prueba, porque se completa solo por DNI.
+ *
+ * Mientras falte `fechaConfirmacion` la foto vale sólo para ese visitante: su
+ * permiso no se une por DNI con visitantes de otras unidades.
+ */
+export const CargaPorLinkCredencialSchema = z.object({
+  /** `idVisitante` del token del link que la cargó: el único que la maneja. */
+  idVisitante: z.string(),
+  /** Timestamp ISO de la carga. */
+  fecha: z.string(),
+  /** Timestamp ISO en que el guardia verificó la foto. */
+  fechaConfirmacion: z.string().optional(),
+  /** Permiso del guardia que la confirmó. */
+  idPermisoConfirmacion: z.string().optional(),
+});
+
 export const CredencialSchema = z.object({
   _id: z.string().optional(),
   fechaCreacion: z.string().optional(),
@@ -134,6 +153,11 @@ export const CredencialSchema = z.object({
   tipo: TipoCredencialSchema.optional(),
   estado: EstadoCredencialSchema.optional(),
   origenCaptura: OrigenCapturaCredencialSchema.optional(),
+  /**
+   * D80: sólo en fotos cargadas por link. `null` al reemplazarla por una de la
+   * app o del guardia. System-managed: lo escribe acceso-api.
+   */
+  cargaPorLink: CargaPorLinkCredencialSchema.nullable().optional(),
   datos: DatosCredencialSchema.optional(),
   // Vigencia propia (opcional; default = vigencia del permiso, resuelto cloud-side)
   vigenciaDesde: z.string().optional(),
@@ -159,6 +183,7 @@ export const CredencialSchema = z.object({
 });
 
 export const CreateCredencialSchema = CredencialSchema.omit({
+  cargaPorLink: true,
   _id: true,
   fechaCreacion: true,
   fechaActualizacion: true,
@@ -177,6 +202,9 @@ export type IOrigenCapturaCredencial = z.infer<
   typeof OrigenCapturaCredencialSchema
 >;
 export type IDatosCredencial = z.infer<typeof DatosCredencialSchema>;
+export type ICargaPorLinkCredencial = z.infer<
+  typeof CargaPorLinkCredencialSchema
+>;
 export type ICredencial = z.infer<typeof CredencialSchema>;
 export type ICreateCredencial = z.infer<typeof CreateCredencialSchema>;
 export type IUpdateCredencial = z.infer<typeof UpdateCredencialSchema>;

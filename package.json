@@ -1,6 +1,6 @@
 {
   "name": "acceso-modelos",
-  "version": "3.80.0",
+  "version": "3.80.1",
   "description": "Modelos para el sistema de control de accesos. Schemas Zod + tipos TypeScript inferidos.",
   "author": "GPE Sistemas",
   "license": "Private",
@@ -22,7 +22,7 @@
     "prepare": "npm run build && npm run gen:json-schema"
   },
   "dependencies": {
-    "zod": "^4.4.3"
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "typescript": "^5.4.0"

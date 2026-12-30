@@ -4,7 +4,7 @@ Movido desde `CLAUDE.md` el 2026-12-21 (GPE-353), sin cambios de contenido.
 
 ## Schemas Zod — convenciones
 
-Versión: **Zod v4.x** (`zod ^4.4.3`). Usa la API canónica de v4: `z.object`, `z.strictObject`, `z.looseObject`. Los métodos `.passthrough()` / `.strict()` / `.strip()` siguen funcionando como deprecated aliases pero **no se usan** en este repo.
+Versión: **Zod v4.x** (`zod ^4.6.7`). Usa la API canónica de v4: `z.object`, `z.strictObject`, `z.looseObject`. Los métodos `.passthrough()` / `.strict()` / `.strip()` siguen funcionando como deprecated aliases pero **no se usan** en este repo.
 
 ### Pattern único — toda entidad
 

@@ -16,6 +16,12 @@ import { RecorridoVisitanteSchema } from "./recorrido-visitante";
  * de una visita (puntual o recurrente) aprobada y sin terminar. El DNI tiene que
  * coincidir con el del visitante de ese link: el link viaja por WhatsApp y podría
  * reenviarse.
+ *
+ * D80: si la cuenta ya tiene un permiso `Visitante` en ese complejo y el DNI de
+ * la invitación coincide con el de su credencial, la visita se suma a ese permiso
+ * sin esperar al guardia: lo que une es la cuenta, no sólo el DNI. Sumarla no
+ * cuenta como confirmación (`identidadVisitante` queda como estaba). Con otra
+ * cuenta, otro complejo u otro DNI queda separada hasta que el guardia confirme.
  */
 export const ReclamarPermisoVisitanteSchema = z.object({
   token: z.string().min(1),
@@ -123,10 +129,21 @@ export const CargarCredencialVisitantePorGuardiaSchema = z.object({
  * queda uno solo en uso, con una sola foto facial: la que el guardia verificó.
  *
  * Cuentas: ninguna recibe una credencial sin que el guardia la haya verificado.
- *  - Dos cuentas distintas: 409 `CuentasDistintas`, no se modifica nada. El
- *    complejo libera la que no sea de la persona y se vuelve a confirmar.
- *  - Una cuenta: queda en el permiso que sigue en uso, y `cuentaVerificada`
- *    tiene que ser su usuario; si falta o no coincide, 409 `CuentaSinVerificar`.
+ * La pantalla las pide antes (`CuentasParaConfirmarRespuestaSchema`) y el guardia
+ * elige cuál es de la persona, o ninguna.
+ *  - La elegida queda en el permiso que sigue en uso. Las demás se liberan en el
+ *    mismo paso: dejan de estar asociadas y ya no ven las visitas ni la foto.
+ *  - Si las cuentas de la persona ya no son las de `cuentasVistas`: 409
+ *    `CuentasCambiadas`, no se modifica nada.
+ *  - `cuentaVerificada` tiene que ser `null` o una de `cuentasVistas` (400).
+ *
+ * La foto es de la persona y no de la cuenta: si el guardia verificó una que
+ * había cargado una cuenta liberada, se conserva. Si la foto no es de la persona,
+ * primero se carga otra (`credencial-por-guardia`) y después se confirma.
+ *
+ * Los demás visitantes que quedan en ese permiso pasan a
+ * `permisoVisitantePorDni`: desde sus links no se activa la credencial, así una
+ * cuenta liberada no la recupera.
  */
 export const ConfirmarCredencialVisitanteSchema = z.object({
   idEventoVisita: z.string().min(1),
@@ -136,8 +153,37 @@ export const ConfirmarCredencialVisitanteSchema = z.object({
    * persona. Ausente sólo si no tiene ninguna.
    */
   idCredencial: z.string().min(1).optional(),
-  /** Usuario de la cuenta que el guardia verificó que es de la persona. */
-  cuentaVerificada: z.string().min(1).optional(),
+  /**
+   * Los `usuario` de todas las cuentas que la pantalla le mostró al guardia.
+   * Vacío si no había ninguna.
+   */
+  cuentasVistas: z.array(z.string().min(1)),
+  /**
+   * La cuenta que el guardia verificó que es de la persona. `null` = ninguna, y
+   * se liberan todas. Obligatorio: si falta se rechaza.
+   */
+  cuentaVerificada: z.string().min(1).nullable(),
+});
+
+/**
+ * `GET /portal-visitante/confirmar-credencial` — las cuentas que hoy tiene la
+ * persona, para que el guardia las reconozca antes de confirmar. Misma acción que
+ * la confirmación.
+ */
+export const CuentasParaConfirmarQuerySchema = z.object({
+  idEventoVisita: z.string().min(1),
+  idVisitante: z.string().min(1),
+});
+
+export const CuentaDeVisitanteSchema = z.object({
+  /** Identifica la cuenta: es lo que se devuelve al confirmar. */
+  usuario: z.string(),
+  nombre: z.string().optional(),
+  email: z.string().optional(),
+});
+
+export const CuentasParaConfirmarRespuestaSchema = z.object({
+  cuentas: z.array(CuentaDeVisitanteSchema),
 });
 
 export const ConfirmarCredencialVisitanteRespuestaSchema = z.object({
@@ -152,10 +198,8 @@ export const MotivoRechazoConfirmarCredencialVisitanteSchema = z.enum([
   "VisitaNoAdmite",
   /** La foto enviada ya no es la vigente, o hay una foto y no se envió. */
   "FotoCambiada",
-  /** La persona figura con dos cuentas distintas. */
-  "CuentasDistintas",
-  /** Hay una cuenta y `cuentaVerificada` falta o no coincide. */
-  "CuentaSinVerificar",
+  /** Las cuentas de la persona ya no son las que vio el guardia. */
+  "CuentasCambiadas",
 ]);
 
 export type IReclamarPermisoVisitante = z.infer<
@@ -170,6 +214,13 @@ export type IMarcarParadaRecorrido = z.infer<
 >;
 export type ILoteRecorrido = z.infer<typeof LoteRecorridoSchema>;
 export type IRecorridoDeVisitante = z.infer<typeof RecorridoDeVisitanteSchema>;
+export type ICuentasParaConfirmarQuery = z.infer<
+  typeof CuentasParaConfirmarQuerySchema
+>;
+export type ICuentaDeVisitante = z.infer<typeof CuentaDeVisitanteSchema>;
+export type ICuentasParaConfirmarRespuesta = z.infer<
+  typeof CuentasParaConfirmarRespuestaSchema
+>;
 export type ILugarFacial = z.infer<typeof LugarFacialSchema>;
 export type ICargarMiCredencialVisitante = z.infer<
   typeof CargarMiCredencialVisitanteSchema

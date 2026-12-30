@@ -37,6 +37,8 @@ export const MetadataUbicacionSolicitudPermisoSchema = z.object({
   /** metros */
   accuracy: z.number().optional(),
   fuente: z.enum(["gps", "network", "cache"]).optional(),
+  /** El sistema del teléfono marcó la ubicación como simulada. Ausente = no informado. */
+  simulada: z.boolean().optional(),
 });
 
 /**

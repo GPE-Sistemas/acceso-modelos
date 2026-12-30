@@ -18,6 +18,8 @@ export const MetadataUbicacionTicketSchema = z.object({
   accuracy: z.number().optional(),
   /** `luminarias` (D78): centroide de las luminarias que escucharon el botón BLE. */
   fuente: z.enum(["gps", "network", "cache", "luminarias"]).optional(),
+  /** El sistema del teléfono marcó la ubicación como simulada. Ausente = no informado. */
+  simulada: z.boolean().optional(),
 });
 
 /** D78: de dónde salió el ticket. Ausente = `App`. */

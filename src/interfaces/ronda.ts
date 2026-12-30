@@ -49,6 +49,8 @@ export const MarcaRondaSchema = z.object({
   geo: GeoJSONPointSchema.optional(),
   /** Precisión reportada por el GPS (m). */
   accuracy: z.number().nonnegative().optional(),
+  /** El sistema del teléfono marcó la ubicación como simulada. Ausente = no informado. */
+  simulada: z.boolean().optional(),
   /** True si pasó las validaciones (geocerca + orden + ventana). */
   valida: z.boolean(),
   /** Motivo si `valida=false` (ej. "Fuera de la geocerca", "Fuera de orden"). */
@@ -66,6 +68,8 @@ export const NovedadRondaSchema = z.object({
   /** ObjectNames GCS (bucket público, carpeta `rondas`). */
   fotos: z.array(z.string()).optional(),
   geo: GeoJSONPointSchema.optional(),
+  /** El sistema del teléfono marcó la ubicación como simulada. Ausente = no informado. */
+  simulada: z.boolean().optional(),
   fecha: z.string(),
   /** Permiso del guardia que la reportó. */
   idPermiso: z.string().optional(),

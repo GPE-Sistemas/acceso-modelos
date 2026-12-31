@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { OrigenCapturaCredencialSchema } from "./credencial";
 import {
   RecurrenciaEventoVisitaSchema,
   TipoEventoVisitaSchema,
@@ -195,7 +196,7 @@ export const ConfirmarCredencialVisitanteSchema = z.object({
 /**
  * `GET /portal-visitante/confirmar-credencial` — las cuentas asociadas hoy a la
  * persona y las que se le liberaron, para que el guardia las reconozca antes de
- * confirmar. Misma acción que la confirmación.
+ * confirmar, y sus fotos faciales. Misma acción que la confirmación.
  */
 export const CuentasParaConfirmarQuerySchema = z.object({
   idEventoVisita: z.string().min(1),
@@ -211,8 +212,24 @@ export const CuentaDeVisitanteSchema = z.object({
   liberada: z.boolean(),
 });
 
+export const FotoDeVisitanteSchema = z.object({
+  /** Es lo que se devuelve al confirmar. */
+  idCredencial: z.string(),
+  /** URL firmada de la foto: vence, no se guarda. */
+  url: z.string(),
+  origen: OrigenCapturaCredencialSchema.optional(),
+  /** Timestamp ISO de cuando se cargó la foto. */
+  fecha: z.string().optional(),
+});
+
 export const CuentasParaConfirmarRespuestaSchema = z.object({
   cuentas: z.array(CuentaDeVisitanteSchema),
+  /**
+   * Las fotos faciales de todos los permisos de la persona: las mismas contra
+   * las que valida la confirmación. Vacío si no tiene ninguna. Con varias, el
+   * guardia elige una (`idCredencial`) y al confirmar se borran las demás.
+   */
+  fotos: z.array(FotoDeVisitanteSchema),
 });
 
 export const ConfirmarCredencialVisitanteRespuestaSchema = z.object({
@@ -250,6 +267,7 @@ export type ICuentasParaConfirmarQuery = z.infer<
   typeof CuentasParaConfirmarQuerySchema
 >;
 export type ICuentaDeVisitante = z.infer<typeof CuentaDeVisitanteSchema>;
+export type IFotoDeVisitante = z.infer<typeof FotoDeVisitanteSchema>;
 export type ICuentasParaConfirmarRespuesta = z.infer<
   typeof CuentasParaConfirmarRespuestaSchema
 >;
